@@ -33,3 +33,8 @@ document.addEventListener('keydown', event => {
 });
 syncMenu();
 
+
+navigation.addEventListener('click', event => {
+  if (compact.matches && event.target.closest('a')) syncMenu();
+});
+window.addEventListener('pageshow', syncMenu);
