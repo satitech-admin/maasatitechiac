@@ -1,0 +1,31 @@
+@import url('https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap');
+:root{--ink:#10294c;--bg:#f3f7fc;--paper:#f4f8fd;--surface:#fff;--muted:#48607b;--line:#d9e3f0;--coral:#164ba0;--sage:#e7f1ff;--shadow:0 4px 16px #12376908;scroll-padding-top:105px}
+body,body.bootcamp-page{background:#f5f8fc;color:#10294c;font-family:Manrope,system-ui,sans-serif;line-height:1.58}
+body>header:not(.top):not(.bootcamp-nav){background:#10294c;color:#fff}
+body>header.top{background:#fff;border-bottom:1px solid var(--line)}
+body>header nav a,body .topnav>a,body .topnav>button{font-size:13px}
+body h1,body .hero h1,body .banner h1,body .gallery-intro h1,body .bootcamp-hero h1{font:800 clamp(33px,4vw,55px)/1.12 Manrope,system-ui,sans-serif;letter-spacing:-.045em;text-wrap:balance;margin:12px 0 18px}
+body main h2,body .section h2{font:800 clamp(24px,2.4vw,34px)/1.2 Manrope,system-ui,sans-serif;letter-spacing:-.035em}
+body main :is(h1,h2,h3) :is(.serif,em){font:inherit;letter-spacing:inherit;color:#164ba0}
+body .eyebrow{font-size:12px;letter-spacing:.11em;color:#164ba0}
+body main :is(.hero,.banner,.card,.panel,.gallery-intro) p{font-size:15px;line-height:1.7}
+body main :is(.card,.panel,.bootcamp-panel){border-radius:16px;box-shadow:var(--shadow);border-color:var(--line)}
+body main .card{background-color:#fff}
+body .banner{padding-block:38px 24px}
+body .banner-visual{border-radius:18px;background:#10294c;color:white;min-height:205px;gap:24px;padding:28px}
+body .banner-visual strong{font:800 clamp(24px,2.4vw,33px)/1.2 Manrope,system-ui,sans-serif;letter-spacing:-.03em;color:#fff}
+body .banner-visual span{color:#ffda80;font-size:12px;letter-spacing:.1em}
+body .hero-art:after{display:none}
+body main :is(.action,.outline,.button,.bootcamp-button){font-size:14px;min-height:44px;border-radius:9px;line-height:1.4}
+body main .actions{display:flex;flex-wrap:wrap;gap:12px}
+body .bootcamp-hero{background:#10294c;color:white;padding-block:44px}
+body .bootcamp-hero a:not(.bootcamp-button){color:#ffdc8c}
+body .bootcamp-nav{gap:16px}
+body .bootcamp-nav>a:first-child{font-size:20px}
+body .bootcamp-panel{background:#fff}
+.iac-links{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:12px 24px;padding:26px 5%;border-top:1px solid #d9e3f0;background:white;margin-top:32px}
+body .iac-links a{font:700 14px/1.6 Manrope,system-ui,sans-serif;color:#164ba0;text-decoration:none}
+.iac-links a:hover{text-decoration:underline}
+:focus-visible{outline:3px solid #d79a19;outline-offset:3px}
+@media(max-width:760px){body .banner{padding-block:22px 12px}body .banner-visual{min-height:0;padding:20px;gap:8px}body .banner-visual strong{font-size:22px}body main .card{padding:18px}body main :is(input,select,textarea){font-size:16px}body main :is(h1,h2,h3,p){overflow-wrap:anywhere}body .bootcamp-hero{padding-block:28px}body .iac-links{justify-content:flex-start}body .top-inner .brand{min-width:0}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
