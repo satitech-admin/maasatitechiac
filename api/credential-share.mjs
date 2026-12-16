@@ -1,6 +1,6 @@
 import {achievementDescription, issuer} from '../credential-share.js';
 
-const origin = 'https://maasatitechiac.vercel.app';
+const origin = 'https://www.maasatiiac.com';
 const lookup = 'https://ylobnofwmryltbzdtkla.supabase.co/rest/v1/rpc/iac_verify_certificate';
 const publishableKey = 'sb_publishable_YqLFRfMUlW5hzTOh_50hQQ_Ntr0pYa9';
 const codePattern = /^MSIAC-[A-Z0-9-]{8,70}$/;
@@ -64,10 +64,10 @@ export async function GET(request) {
     if (!response.ok) throw Error('Credential registry unavailable');
     const data = await response.json();
     const row = Array.isArray(data) ? data[0] : data;
-    if (row?.valid !== true || (badge && row.certificate_type !== 'skill')) {
+    if (row?.valid !== true || (badge && !['skill','internship'].includes(row.certificate_type))) {
       return fail(404, 'Credential unavailable', 'The registry did not return a valid credential for this link.');
     }
-    const kind = badge ? 'Skill Badge' : 'Certificate';
+    const kind = badge ? (row.certificate_type==='internship'?'Internship Badge':'Skill Badge') : 'Certificate';
     const program = String(row.program_title || '').trim();
     const title = program ? `${program} | ${kind}` : kind;
     // Only public achievement data reaches HTML or crawler metadata.
