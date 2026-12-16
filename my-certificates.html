@@ -38,7 +38,7 @@ function render(data){
   const type=n('p',(c.certificate_type||'certificate').replaceAll('_',' ').toUpperCase()+' · Issued '+date(c.issued_at));type.className='muted-text';card.append(type);
   card.append(n('p','Certificate ID: '+c.certificate_code));
   const actions=mk('div','actions');actions.append(link('/certificate.html?code='+encodeURIComponent(c.certificate_code),'Verify certificate',true));
-  if(!c.revoked){const a=link('/certificate.html?code='+encodeURIComponent(c.certificate_code),'Open PDF download');a.title='Sign in and choose Download on the official certificate page';actions.append(a);}
+  if(!c.revoked){const a=link('/certificate.html?code='+encodeURIComponent(c.certificate_code),'Download PDF · Résumé & sharing');a.title='Sign in and choose Download on the official certificate page';actions.append(a);if(['skill','internship'].includes(c.certificate_type))actions.append(link('/skill-badge.html?code='+encodeURIComponent(c.certificate_code),'Open badge'));}
   else card.append(n('p','This certificate is revoked and cannot be downloaded.'));
   card.append(actions);certHost.append(card);
  }
