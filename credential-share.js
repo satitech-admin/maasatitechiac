@@ -21,24 +21,30 @@ export function achievementDescription(record) {
 
 export function credentialShareContent({record, code, url, badge = false}) {
   const program = String(record.program_title || '').trim();
-  const kind = badge ? 'Skill Badge' : 'Certificate';
+  const kind = badge ? (record.certificate_type==='internship'?'Internship Badge':'Skill Badge') : 'Certificate';
   const title = program ? `${program} | ${kind}` : kind;
   const description = achievementDescription(record);
-  const share = new URL('/api/credential-share', 'https://maasatitechiac.vercel.app');
+  const share = new URL('/api/credential-share', 'https://www.maasatiiac.com');
   share.searchParams.set('kind', badge ? 'badge' : 'certificate');
   share.searchParams.set('code', code);
   const shareUrl = share.href;
-  const issueDate = new Date(record.issued_at);
+  const issueDate = new Date(record.issued_at || NaN);
   const date = Number.isNaN(issueDate.getTime()) ? '' : new Intl.DateTimeFormat('en-IN', {
     month: 'long', year: 'numeric', timeZone: 'UTC'
   }).format(issueDate);
+  const type=record.certificate_type, topic=program||kind;
+  const section=type==='internship'?'Internships':type==='seminar'?'Workshops and seminars':'Certifications';
+  const verb=({internship:'Completed a mentored internship in',seminar:'Participated in the seminar on',one_week:'Completed the bootcamp and an approved mini-project in',course:'Completed coursework and practical exercises in',skill:'Passed the assessment and project review in',assessment:'Completed the assessment in',practical_task:'Completed a reviewed practical task in'})[type]||'Earned a verified credential in';
+  const resume=[section,[topic,issuer,date].filter(Boolean).join(' | '),verb+' '+topic+'.','Credential ID: '+code,'Verify: '+url].join('\n');
+  const params=new URLSearchParams({startTask:'CERTIFICATION',name:title,organizationName:issuer,certId:code,certUrl:url});
+  if(date){params.set('issueYear',issueDate.getUTCFullYear());params.set('issueMonth',issueDate.getUTCMonth()+1)}
+  const caption='I '+verb[0].toLowerCase()+verb.slice(1)+' '+topic+' with Maa Sati IAC. '+(badge?'Here is my verified badge.':'Here is my certificate.')+'\n\nVerify my credential: '+shareUrl+'\n#MaaSatiIAC #Learning';
   return {
-    title, description, url, shareUrl,
-    caption: `I earned the ${title} from ${issuer}. ${description} Verify my credential: ${shareUrl}`,
+    title, description, url, shareUrl, resume, caption,
     profile: [`Name: ${title}`, `Issuing organization: ${issuer}`, date && `Issue date: ${date}`,
       `Credential ID: ${code}`, `Credential URL: ${url}`].filter(Boolean).join('\n'),
     linkedinShare: 'https://www.linkedin.com/sharing/share-offsite/?url=' + encodeURIComponent(shareUrl),
-    linkedinProfile: 'https://www.linkedin.com/profile/add?startTask=CERTIFICATION'
+    linkedinProfile: 'https://www.linkedin.com/profile/add?'+params
   };
 }
 
@@ -55,8 +61,10 @@ export function renderCredentialShare(container, options) {
   manual.hidden = true;
   manual.setAttribute('aria-label', 'Text to copy');
   const links = [
-    ['Share on LinkedIn', data.linkedinShare],
+    ['Copy caption & open LinkedIn', data.linkedinShare],
     ['Add to LinkedIn profile', data.linkedinProfile],
+    ['Share on X','https://twitter.com/intent/tweet?text='+encodeURIComponent(data.caption)],
+    ['Copy caption & open Facebook','https://www.facebook.com/sharer/sharer.php?u='+encodeURIComponent(data.shareUrl)],
     ['Share on WhatsApp', 'https://api.whatsapp.com/send?text=' + encodeURIComponent(data.caption)]
   ];
   for (const [label, url] of links) {
@@ -65,6 +73,7 @@ export function renderCredentialShare(container, options) {
     link.href = url;
     link.target = '_blank';
     link.rel = 'noopener noreferrer';
+    if(label.startsWith('Copy caption'))link.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(data.caption);feedback.textContent='Caption copied. Paste into your post.'}catch{manual.hidden=false;manual.value=data.caption;feedback.textContent='Copy the caption below before posting.'}});
     controls.append(link);
   }
   function button(label, handler) {
@@ -89,12 +98,25 @@ export function renderCredentialShare(container, options) {
       }
     });
   }
+  const guide=document.createElement('div');guide.className='career-kit';
+  function line(tag,value){const e=document.createElement(tag);e.textContent=value;guide.append(e)}
+  line('h3','Add to your résumé');
+  line('pre',data.resume);
+  line('p','Add your own project, tools and results. Only include work you actually completed.');
+  line('h3','Suggested caption');
+  line('pre',data.caption);
+  line('p','Only share your own credential. Paste the caption into LinkedIn or Facebook and review it before posting.');
+  container.append(guide);
+  copy('Copy résumé',data.resume);
+  button('Download résumé & caption',()=>{
+    const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data.resume+'\n\n'+data.caption],{type:'text/plain;charset=utf-8'}));a.download='Maa-Sati-career-notes.txt';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000);
+  });
   copy('Copy link', data.url);
   copy('Copy post text', data.caption);
   copy('Copy profile details', data.profile);
   if (navigator.share) button('Share', async () => {
     try {
-      await navigator.share({title: data.title, text: data.caption.split(' Verify my credential:')[0], url: data.shareUrl});
+      await navigator.share({title: data.title, text: data.caption.split('Verify my credential:')[0], url: data.shareUrl});
     } catch (error) {
       if (error.name !== 'AbortError') feedback.textContent = 'Sharing unavailable. Use Copy link or Copy post text.';
     }
