@@ -1,6 +1,6 @@
 let activeQuiz;
 
-export function showTimedQuiz({db, quiz, host, user}) {
+export function showTimedQuiz({db, quiz, host, user, onResult}) {
   activeQuiz?.stop();
   const root = document.createElement('section');
   root.className = 'card';
@@ -19,7 +19,10 @@ export function showTimedQuiz({db, quiz, host, user}) {
   if (!user) status.textContent = 'Sign in to start a scored attempt.';
   const form = document.createElement('form');
   root.append(title, intro, status, timer, start, form);
-  host.replaceChildren(root);
+  if(!user){
+    const login=document.createElement('a');login.href='/platform.html#dashboard';login.textContent='Sign in to take this assessment';root.append(login)
+  }
+  host.replaceChildren(root);host.scrollIntoView({block:'start'});
 
   let attempt;
   let interval;
@@ -28,6 +31,34 @@ export function showTimedQuiz({db, quiz, host, user}) {
   let pending = Promise.resolve();
   let stopped = false;
   let deadline = 0;
+  let draft={},submitButton;
+  function paginate(){
+    const fields=[...form.querySelectorAll('fieldset')];
+    let index=0;
+    const summary=document.createElement('p'),jump=document.createElement('div'),bar=document.createElement('div');
+    jump.style.cssText='display:grid;grid-template-columns:repeat(auto-fit,minmax(44px,1fr));gap:6px;margin:16px 0';
+    bar.className='actions';
+    function make(text,handler){
+      const b=document.createElement('button');b.type='button';b.textContent=text;b.onclick=handler;b.style.cssText='min-height:44px;padding:9px';return b;
+    }
+    const previous=make('Previous',()=>move(index-1)),next=make('Next',()=>move(index+1));
+    const keys=fields.map((f,i)=>{const b=make(i+1,()=>move(i));jump.append(b);return b});
+    function move(i){
+      index=Math.max(0,Math.min(fields.length-1,i));
+      fields.forEach((f,j)=>{f.style.display=j===index?'block':'none';f.style.minWidth='0';
+        const done=!!f.querySelector(':checked');
+        keys[j].style.background=done?'#156141':'#164ba0';
+        keys[j].style.color='white';
+        keys[j].style.outline=j===index?'3px solid #e7a42b':'none';
+        keys[j].setAttribute('aria-label','Question '+(j+1)+(done?', answered':', unanswered'));
+      });
+      previous.disabled=!index;next.disabled=index===fields.length-1;
+      summary.textContent='Question '+(index+1)+' of '+fields.length+' · '+Object.keys(draft).length+' answered';
+    }
+    bar.append(previous,next);form.prepend(summary);form.append(bar,jump);
+    form.onchange=()=>{if(!finished&&!finishing)move(index)};
+    move(Math.max(0,fields.findIndex(f=>!f.querySelector(':checked'))));
+  }
   const controls = () => [...form.querySelectorAll('input,button')];
   const stop = () => {
     stopped = true;
@@ -56,6 +87,8 @@ export function showTimedQuiz({db, quiz, host, user}) {
     start.hidden = false;
     start.disabled = !user;
     start.textContent = 'Start another attempt';
+    form.replaceChildren();form.onchange=null;
+    if(onResult)Promise.resolve(onResult(data)).catch(()=>{status.textContent+=' Refresh My Performance for updates.'});
   }
 
   async function finalize() {
@@ -65,12 +98,12 @@ export function showTimedQuiz({db, quiz, host, user}) {
     status.textContent = 'Submitting saved answers…';
     try {
       await pending;
-      const data = await request('submit');
+      const data = await request('submit',draft);
       if (!stopped && !finished) result(data);
     } catch {
       if (!stopped) {
         status.textContent = 'Submission could not be confirmed. Reopen the quiz or retry.';
-        const submit = form.querySelector('button');
+        const submit = submitButton;
         if (submit) submit.disabled = false;
       }
     } finally {
@@ -112,7 +145,8 @@ export function showTimedQuiz({db, quiz, host, user}) {
       }
       form.append(field);
     }
-    const submit = document.createElement('button');
+    draft={...data.answers};paginate();
+    const submit = submitButton = document.createElement('button');
     submit.type = 'submit';
     submit.textContent = 'Submit quiz';
     form.append(submit);
@@ -142,7 +176,7 @@ export function showTimedQuiz({db, quiz, host, user}) {
 
   form.addEventListener('change', event => {
     if (finished || finishing || event.target.type !== 'radio') return;
-    const answers = {[event.target.name]: Number(event.target.value)};
+    const answers = {[event.target.name]: Number(event.target.value)};Object.assign(draft,answers);
     pending = pending.then(async () => {
       if (stopped || finished) return;
       const saved = await request('save', answers);
@@ -155,6 +189,8 @@ export function showTimedQuiz({db, quiz, host, user}) {
 
   form.addEventListener('submit', event => {
     event.preventDefault();
+    const left=attempt.questions.length-Object.keys(draft).length;
+    if(left && performance.now()<deadline && !confirm('Submit with '+left+' unanswered? Those questions will score zero.'))return;
     void finalize();
   });
 }
