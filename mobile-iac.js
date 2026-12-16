@@ -21,12 +21,18 @@
  parent.classList.add('iac-has-mobile-nav');
  parent.insertBefore(button,nav);
  const setOpen = open => {
+   if(!open)nav.querySelectorAll('details[open]').forEach(d=>d.open=false);
+   if(open)nav.scrollTop=0;
    nav.classList.toggle('iac-mobile-nav-expanded',open);
    button.setAttribute('aria-expanded',String(open));
    button.setAttribute('aria-label',open?'Close institute navigation':'Open institute navigation');
    button.querySelector('span:last-child').textContent = open?'Close':'Menu';
  };
  setOpen(false);
+ const reset=()=>{setOpen(false);const a=document.getElementById('accountMenu');if(a)a.hidden=true;document.getElementById('authTop')?.setAttribute('aria-expanded','false')};
+ window.addEventListener('pageshow',reset);
+ window.addEventListener('hashchange',reset);
+ nav.querySelectorAll('details').forEach(d=>d.addEventListener('toggle',()=>{if(d.open&&matchMedia('(max-width:760px)').matches)d.querySelector('summary')?.scrollIntoView({block:'nearest'})}));
  button.addEventListener('click',()=>setOpen(!nav.classList.contains('iac-mobile-nav-expanded')));
  nav.addEventListener('click',event => {
    if (event.target.closest('a[href],button[data-route],button[data-page]')) setOpen(false);
@@ -38,7 +44,7 @@
    }
  });
  document.addEventListener('click',event => {
-   if (nav.classList.contains('iac-mobile-nav-expanded') && !parent.contains(event.target)) setOpen(false);
+   if (nav.classList.contains('iac-mobile-nav-expanded') && !nav.contains(event.target) && !button.contains(event.target)) setOpen(false);
  });
  if (typeof window.matchMedia === 'function') {
    const wider = window.matchMedia('(min-width: 761px)');
