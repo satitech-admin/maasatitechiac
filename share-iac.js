@@ -9,7 +9,7 @@ const css=[
 '#iacGlobalShare .menu button{display:block;width:100%;text-align:left;padding:11px;background:transparent;border:0;border-radius:8px;color:#17212b}',
 '#iacGlobalShare .menu button:hover{background:#e6ebe4}',
 '#iacGlobalShare .message{display:block;margin-top:5px;background:#17212b;color:white;border-radius:7px;font-size:11px}',
-'@media(max-width:600px){#iacGlobalShare{left:12px;bottom:13px}#iacGlobalShare .trigger{padding:11px 13px}}'
+'@media(max-width:760px){#iacGlobalShare{position:relative;left:auto;bottom:auto;margin:18px auto;width:min(90%,1160px);z-index:2}#iacGlobalShare .trigger{padding:11px 13px}}'
 ].join('');
 const style=document.createElement('style');style.textContent=css;document.head.appendChild(style);
 const wrap=document.createElement('div');wrap.id='iacGlobalShare';
@@ -18,6 +18,7 @@ document.body.appendChild(wrap);
 const button=wrap.querySelector('.trigger'),menu=wrap.querySelector('.menu'),msg=wrap.querySelector('.message');
 function urlToShare(){
  const base=location.origin+'/programs.html';
+ if(location.pathname==='/platform.html'&&['#internships','#events','#certificates','#projects','#courses'].includes(location.hash))return location.origin+location.pathname+location.hash;
  if(location.pathname!='/programs.html')return base;
  const slug=new URLSearchParams(location.search).get('program');
  const allowed=['web-development-12-months','ai-ml-12-months','data-science-12-months','app-development-12-months'];
