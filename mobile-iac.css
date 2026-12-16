@@ -93,3 +93,27 @@ img{height:auto}
  :where(.iac-mobile-nav-toggle){transition:none!important}
 }
 @media print{.iac-mobile-nav-toggle{display:none!important}header nav[data-iac-mobile-nav]{display:flex!important}}
+
+header nav[data-iac-mobile-nav] [hidden],header #accountMenu[hidden]{display:none!important}
+header.top .account-menu{max-height:65dvh;overflow-y:auto;overscroll-behavior:contain}
+@media(min-width:761px) and (max-width:1150px){header.top .topnav{flex-wrap:wrap!important;overflow:visible!important}}
+@media(max-width:760px){
+body header.top .top-inner{display:grid!important;grid-template-columns:minmax(0,1fr) auto!important;position:relative;gap:8px!important}
+body header.top .top-account{grid-column:1/-1;position:static;width:100%}
+body header.top .top-account #authTop{width:100%;max-width:none;justify-content:center;min-height:44px}
+body header.top #accountMenu{position:absolute;top:100%;right:0;left:auto;width:min(100%,360px);z-index:100;max-height:60dvh;overflow:auto}
+body header .iac-has-mobile-nav>nav[data-iac-mobile-nav].iac-mobile-nav-expanded,body header.iac-has-mobile-nav>nav[data-iac-mobile-nav].iac-mobile-nav-expanded{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));grid-column:1/-1;max-height:calc(100dvh - 175px)!important;overflow-x:hidden!important;background:#fff}
+body .iac-has-mobile-nav>nav[data-iac-mobile-nav]>details{grid-column:1/-1;width:100%;min-width:0}
+body .iac-has-mobile-nav>nav[data-iac-mobile-nav] .iac-more-menu{min-width:0!important;max-height:none!important}
+body .iac-has-mobile-nav>nav[data-iac-mobile-nav]>[hidden]{display:none!important}
+body .iac-has-mobile-nav>nav[data-iac-mobile-nav] a,body .iac-has-mobile-nav>nav[data-iac-mobile-nav] button{min-height:44px;line-height:1.35;white-space:normal!important}
+body header .brand small{font-size:9px;letter-spacing:.02em;white-space:normal}
+body .modalback{padding:10px;grid-template-columns:minmax(0,1fr);z-index:300}
+body .modal{max-height:calc(100dvh - 24px);padding:18px;max-width:100%;overflow:auto;overscroll-behavior:contain}
+body .modal :is(input,textarea,select){min-width:0;max-width:100%;font-size:16px}
+body .modal h2{font-size:23px;overflow-wrap:anywhere}
+body .card,body .modal,body .listrow{overflow-wrap:anywhere}
+body .listrow{flex-wrap:wrap}
+body header:has(.iac-mobile-nav-expanded){max-height:100dvh;overflow-y:auto}
+}
+@media(max-width:360px){body header .iac-has-mobile-nav>nav[data-iac-mobile-nav].iac-mobile-nav-expanded,body header.iac-has-mobile-nav>nav[data-iac-mobile-nav].iac-mobile-nav-expanded{grid-template-columns:1fr}}
