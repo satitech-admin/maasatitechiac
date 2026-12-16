@@ -1,5 +1,5 @@
 import{createClient}from'https://esm.sh/@supabase/supabase-js@2.119.0';
-const IAC_AUTH_ORIGIN='https://maasatitechiac.vercel.app';
+const IAC_AUTH_ORIGIN='https://www.maasatiiac.com';
 const db=createClient('https://ylobnofwmryltbzdtkla.supabase.co','sb_publishable_YqLFRfMUlW5hzTOh_50hQQ_Ntr0pYa9',{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
 const $=id=>document.getElementById(id);
 const area=document.body.dataset.accountArea;
