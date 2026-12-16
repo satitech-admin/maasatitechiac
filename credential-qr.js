@@ -1,4 +1,4 @@
-const origin = 'https://maasatitechiac.vercel.app';
+const origin = 'https://www.maasatiiac.com';
 
 export function verificationUrl(page, code) {
   const url = new URL(page, origin);
