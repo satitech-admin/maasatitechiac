@@ -38,3 +38,6 @@ navigation.addEventListener('click', event => {
   if (compact.matches && event.target.closest('a')) syncMenu();
 });
 window.addEventListener('pageshow', syncMenu);
+
+document.addEventListener('click',e=>{if(compact.matches&&!navigation.hidden&&!navigation.contains(e.target)&&!menu.contains(e.target))syncMenu()});
+window.addEventListener('hashchange',()=>{if(compact.matches)syncMenu()});
