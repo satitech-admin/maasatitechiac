@@ -117,3 +117,15 @@ body .listrow{flex-wrap:wrap}
 body header:has(.iac-mobile-nav-expanded){max-height:100dvh;overflow-y:auto}
 }
 @media(max-width:360px){body header .iac-has-mobile-nav>nav[data-iac-mobile-nav].iac-mobile-nav-expanded,body header.iac-has-mobile-nav>nav[data-iac-mobile-nav].iac-mobile-nav-expanded{grid-template-columns:1fr}}
+
+body .modal form>label{display:block;margin:14px 0;line-height:1.55;font-size:14px}
+body .modal .close{flex:none;width:44px;height:44px}
+body .modal form>button.action{min-height:46px;width:100%}
+body .modal input[type=checkbox]{width:18px;height:18px;vertical-align:middle}
+body .modal input:not([type=checkbox]),body .modal textarea,body .modal select{display:block;width:100%;margin-top:5px}
+body .modal .modalhead h2{line-height:1.18}
+body .modal .status[role=alert]{color:#982224}
+body .pay-intern summary{cursor:pointer;font-weight:750;color:#164ba0;padding:12px 0}
+body .pay-intern label{display:block;margin:14px 0}
+body .card code{font-family:monospace;font-size:15px}
+@media(max-width:760px){body .card :is(.action,.outline){white-space:normal;overflow-wrap:anywhere;max-width:100%;text-align:center}body .modal .modalhead{gap:6px}}
